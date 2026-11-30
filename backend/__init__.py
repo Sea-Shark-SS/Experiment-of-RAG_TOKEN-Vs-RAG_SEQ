@@ -1,0 +1,1 @@
+"""FastAPI Hybrid RAG Serving Engine (Qdrant Cloud + Live BM25S + Cross-Encoder + Qwen 3.5)."""
