@@ -1,0 +1,36 @@
+FROM python:3.11-slim
+
+# Install Node.js 20 for Vite build & server.ts gateway
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates && \
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && \
+    apt-get install -y --no-install-recommends nodejs && \
+    rm -rf /var/lib/apt/lists/*
+
+# Hugging Face Spaces runs containers as UID 1000
+RUN useradd -m -u 1000 user
+WORKDIR /home/user/app
+
+# Install Python & Node dependencies
+COPY --chown=user backend/requirements.txt ./backend/requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r backend/requirements.txt
+
+COPY --chown=user package.json ./
+RUN npm install
+
+# Copy application source and build React frontend
+COPY --chown=user . .
+RUN npm run build
+
+USER user
+ENV HOME=/home/user \
+    PATH=/home/user/.local/bin:$PATH \
+    PORT=7860 \
+    NODE_ENV=production \
+    FASTAPI_URL=http://127.0.0.1:8000 \
+    HF_CACHE_DIR=/home/user/app/hf_cache
+
+EXPOSE 7860
+
+# Start FastAPI in background (127.0.0.1:8000) and server.ts on port 7860
+CMD ["sh", "-c", "uvicorn backend.main:app --host 127.0.0.1 --port 8000 & exec npx tsx server.ts --prod"]

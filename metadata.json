@@ -1,0 +1,5 @@
+{
+  "name": "RAG Seq & Token Studio",
+  "description": "Public Hybrid RAG web app comparing Dense (Qdrant Cloud), BM25, RRF, Cross-Encoder Reranking, RAG-Token, RAG-Sequence, and Qwen 3.5 Flash.",
+  "requestFramePermissions": []
+}
